@@ -5,6 +5,10 @@ RUN apt-get update && apt-get install -y \
     ffmpeg \
     git \
     curl \
+    libcairo2-dev \
+    pkg-config \
+    gcc \
+    fonts-noto-core \
     && rm -rf /var/lib/apt/lists/*
 
 # Install Python dependencies
@@ -13,10 +17,12 @@ RUN pip install --no-cache-dir \
     uvicorn \
     python-multipart \
     openai-whisper \
-    requests
+    requests \
+    pycairo \
+    numpy
 
 WORKDIR /app
-COPY main.py .
+COPY main.py animacion.py ./
 
 EXPOSE 8000
 

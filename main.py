@@ -8,6 +8,7 @@ import math
 import random
 import requests
 import whisper
+import animacion
 
 app = FastAPI()
 model = whisper.load_model("base")
@@ -458,6 +459,28 @@ async def render(
     finally:
         # Cleanup handled after response
         pass
+
+
+@app.post("/render_animado")
+def render_animado(
+    guion: str = Form(...),
+    title: str = Form(""),
+    audio: UploadFile = File(None),
+):
+    """Animated vertical Short with Céntimo, Nora and Hucho.
+
+    `guion` is the JSON script described in animacion.py (Claude's raw answer
+    is accepted, code fences included). Voices are generated here with Kokoro,
+    one per character, so any `audio` sent along is ignored."""
+    work_dir = tempfile.mkdtemp()
+    try:
+        output_path = os.path.join(work_dir, "animado.mp4")
+        animacion.render_from_script(guion, work_dir, output_path)
+        return FileResponse(output_path, media_type="video/mp4", filename="short_animado.mp4")
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
 
 
 @app.get("/health")
